@@ -34,7 +34,7 @@ _Avoid_: confusing with a logging/system "event."
 **scope** — the dimension a permission ranges over in PocketTix's authz model: one of system, org, event, or self. A permission check is `can?(user, :action, scope)`.
 _Avoid_: "scope" for other meanings — qualify as "permission scope" if ambiguous.
 
-**System Admin** — an operator-tier User with system scope; may perform any action across all Organisations. The role ADR-0003's emergency bootstrap grants.
+**System Admin** — an operator-tier User with system scope; may perform any action across all Organisations. The role bootstrapped via `mix blank.user.new --roles system_admin` (ADR-0002).
 _Avoid_: "admin" alone (ambiguous with Org Manager).
 
 **Org Manager** — an operator-tier User with org scope over one or more Organisations; manages their org(s)' catalog and events, sells/voids orders within them, assigns Event Managers.
@@ -50,5 +50,5 @@ _Avoid_: confusing with Org Manager (org-wide) or System Admin (system-wide).
 _Avoid_: conflating "Order" with "ticket" or "reservation" — those are chunk B/D internals.
 
 
-**Audit Event**: a durable, append-only record of a sensitive or mutating action, written by `Blank.Audit` into the `blank_audit_logs` table within the same Ecto transaction as the audited action. Each event records the actor (a `User.id` plus snapshotted display name and email per ADR-0002 opacity mitigation), the action as a namespaced string, an entity reference, `before`/`after` jsonb, the request IP, and a timestamp. Audit Event review is restricted to System Admin (ADR-0006).
+**Audit Event**: a durable, append-only record of a sensitive or mutating action, written by `Blank.Audit` into the `blank_audit_logs` table within the same Ecto transaction as the audited action. Each event records the actor (a `User.id` plus snapshotted display name and email per ADR-0001 opacity mitigation), the action as a namespaced string, an entity reference, `before`/`after` in the `extra` jsonb map, the request IP, and a timestamp. Audit Event review is restricted to System Admin (ADR-0003).
 _Avoid_: conflating an Audit Event with the audited action's own domain state (it is the record of the action, not the action itself); or with application logs / telemetry (those are operational, not authoritative history).
